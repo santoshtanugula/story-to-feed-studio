@@ -1,9 +1,46 @@
 import { useEffect, useState } from "react";
 import { Globe2, ThumbsUp, MessageSquare, Repeat2, Send, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { splitFlagged, type FlagKind } from "@/lib/highlight";
 import { getInitial, getPostPreview, isBlank } from "@/lib/post";
+import type { WritingRules } from "@/lib/rules";
 
-export function FeedPreview({ name, post }: { name: string; post: string }) {
+const flagStyle: Record<FlagKind, { className: string; note: string }> = {
+  avoid: {
+    className: "bg-warning-soft decoration-warning decoration-dotted",
+    note: "a phrase you avoid",
+  },
+  name: {
+    className: "bg-danger-soft decoration-destructive decoration-wavy",
+    note: "a name you never mention",
+  },
+};
+
+/** The post with avoided phrases and never-mention names marked where they appear. */
+function FlaggedText({ text, rules }: { text: string; rules: WritingRules }) {
+  return (
+    <>
+      {splitFlagged(text, rules).map((segment, index) => {
+        if (!segment.kind) return <span key={index}>{segment.text}</span>;
+        const { className, note } = flagStyle[segment.kind];
+        return (
+          <mark
+            key={index}
+            title={`“${segment.label}” is ${note}`}
+            className={`rounded-sm px-0.5 text-inherit underline underline-offset-2 ${className}`}
+          >
+            {segment.text}
+            <span className="sr-only"> ({note})</span>
+          </mark>
+        );
+      })}
+    </>
+  );
+}
+
+type FeedPreviewProps = { name: string; post: string; rules: WritingRules };
+
+export function FeedPreview({ name, post, rules }: FeedPreviewProps) {
   const [expanded, setExpanded] = useState(false);
   const preview = getPostPreview(post);
   const displayName = name.trim() || "Your name";
@@ -50,7 +87,7 @@ export function FeedPreview({ name, post }: { name: string; post: string }) {
                 id="preview-text"
                 className="whitespace-pre-wrap break-words text-sm leading-[1.75]"
               >
-                {expanded ? post : preview.text}
+                <FlaggedText text={expanded ? post : preview.text} rules={rules} />
               </p>
               {preview.truncated && (
                 <Button
