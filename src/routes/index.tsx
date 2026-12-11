@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowUpRight, Github, PenLine } from "lucide-react";
 import { PostEditor } from "@/components/post-editor";
 import { ChecksPanel } from "@/components/checks-panel";
 import { FeedPreview } from "@/components/feed-preview";
 import { Button } from "@/components/ui/button";
+import { preflight } from "@/lib/preflight";
+import { DEFAULT_RULES } from "@/lib/rules";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/")({
 function PostStudio() {
   const [name, setName] = useState("");
   const [post, setPost] = useState("");
+  const checks = useMemo(() => preflight(post, DEFAULT_RULES), [post]);
 
   return (
     <div className="min-h-screen">
@@ -56,7 +59,7 @@ function PostStudio() {
         <div className="grid items-start gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-7">
           <div className="min-w-0 space-y-5">
             <PostEditor name={name} post={post} onNameChange={setName} onPostChange={setPost} />
-            <ChecksPanel />
+            <ChecksPanel checks={checks} />
           </div>
           <FeedPreview name={name} post={post} />
         </div>
