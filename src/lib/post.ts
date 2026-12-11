@@ -5,6 +5,11 @@ export function getCharacterCount(text: string): number {
   return Array.from(text).length;
 }
 
+/** How many characters past the limit a post is; 0 while it fits. */
+export function getOverBy(text: string): number {
+  return Math.max(0, getCharacterCount(text) - POST_LIMIT);
+}
+
 /** True when there is nothing to read: empty, or only spaces and line breaks. */
 export function isBlank(text: string): boolean {
   return text.trim() === "";

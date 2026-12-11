@@ -8,6 +8,9 @@ function renderEditor(props: Partial<Parameters<typeof PostEditor>[0]> = {}) {
   return handlers;
 }
 
+const overLimitMessage = "Your post is over LinkedIn’s limit of 3000 characters.";
+const noop = { onNameChange: () => {}, onPostChange: () => {}, onClear: () => {} };
+
 describe("PostEditor", () => {
   it("reports typing in the name and the post", () => {
     const { onNameChange, onPostChange } = renderEditor();
@@ -20,6 +23,29 @@ describe("PostEditor", () => {
   it("shows the character count against the limit", () => {
     renderEditor({ post: "Hi 👋" });
     expect(screen.getByText("4 / 3000")).toBeInTheDocument();
+  });
+
+  it("says nothing about the limit while the post fits", () => {
+    renderEditor({ post: "a".repeat(3000) });
+    expect(screen.getByText("3000 / 3000")).toBeInTheDocument();
+    expect(screen.queryByText(/over/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText("What’s your story?")).not.toBeInvalid();
+  });
+
+  it("shows and announces how far over the limit the post is", () => {
+    renderEditor({ post: "a".repeat(3050) });
+    expect(screen.getByText("· 50 over")).toBeInTheDocument();
+    expect(screen.getByText(overLimitMessage)).toBeInTheDocument();
+    expect(screen.getByLabelText("What’s your story?")).toBeInvalid();
+  });
+
+  it("announces crossing the limit once, not on every keystroke", () => {
+    const { rerender } = render(<PostEditor name="" post={"a".repeat(3001)} {...noop} />);
+    const status = screen.getByText(overLimitMessage);
+    rerender(<PostEditor name="" post={"a".repeat(3050)} {...noop} />);
+    expect(status).toHaveTextContent(overLimitMessage);
+    rerender(<PostEditor name="" post={"a".repeat(3000)} {...noop} />);
+    expect(status).toBeEmptyDOMElement();
   });
 
   it("has nothing to clear while the draft is empty", () => {
