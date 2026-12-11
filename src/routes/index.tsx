@@ -72,10 +72,10 @@ function PostStudio() {
             className="h-9 px-0 text-xs text-muted-foreground"
           >
             <a
-              href="https://github.com/your-username/linkedin-post-studio"
+              href="https://github.com/santoshtanugula/story-to-feed-studio"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="GitHub repository (placeholder)"
+              aria-label="View the source on GitHub"
             >
               <Github className="size-3.5" />
               View on GitHub

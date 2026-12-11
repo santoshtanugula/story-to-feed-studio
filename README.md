@@ -10,7 +10,7 @@ A free, open-source single-page tool for professionals to write LinkedIn posts f
 - Display a placeholder Checks panel with an empty results list. Its amber badge is a placeholder, not a completed assessment. Green and red presentation states are ready for future check logic.
 - Work on desktop and phone without signing in.
 
-This version is frontend only. There are no AI calls, automated post checks, database, sign-in, saving, or LinkedIn publishing. Drafts exist only while the page is open and are lost on refresh. Feed reactions and action labels are decorative, not interactive. The footer repository URL is a placeholder; replace it when the public repository is available.
+This version is frontend only. There are no AI calls, automated post checks, database, sign-in, saving, or LinkedIn publishing. Drafts exist only while the page is open and are lost on refresh. Feed reactions and action labels are decorative, not interactive.
 
 ## Development
 
