@@ -19,6 +19,9 @@ const LINK = /\b(https?:\/\/|www\.)\S+/gi;
 const EMOJI = /\p{Extended_Pictographic}/gu;
 const FIRST_PERSON = /\b(i|i'm|i've|i'd|i'll|me|my|mine|we|our|us)\b/i;
 
+/** A paragraph longer than this is hard to read on a phone: about seven lines. */
+export const PARAGRAPH_MAX = 300;
+
 const count = (text: string, re: RegExp) => (text.match(re) ?? []).length;
 
 /** Lines written as "I", "my" or "we": each must be something that really happened. */
@@ -28,6 +31,20 @@ export function firstPersonLines(text: string): string[] {
     .map((l) => l.trim())
     .filter((l) => l && FIRST_PERSON.test(l));
 }
+
+/** Paragraphs, split on blank lines, that run past the limit. Numbered from 1. */
+export function longParagraphs(text: string): { number: number; length: number }[] {
+  return text
+    .trim()
+    .split(/\n\s*\n/)
+    .map((paragraph, index) => ({ number: index + 1, length: getCharacterCount(paragraph.trim()) }))
+    .filter((paragraph) => paragraph.length > PARAGRAPH_MAX);
+}
+
+const listNumbers = (numbers: number[]) =>
+  numbers.length === 1
+    ? String(numbers[0])
+    : `${numbers.slice(0, -1).join(", ")} and ${numbers.at(-1)}`;
 
 export function preflight(text: string, rules: WritingRules): Check[] {
   const post = text.trim();
@@ -62,6 +79,19 @@ export function preflight(text: string, rules: WritingRules): Check[] {
       : length < rules.lengthMin
         ? `${rules.lengthMin - length} characters short of ${rules.lengthMin}.`
         : `${length - rules.lengthMax} characters over ${rules.lengthMax}.`,
+  });
+
+  const long = longParagraphs(post);
+  checks.push({
+    id: "paragraphs",
+    label: "Easy to read on a phone",
+    status: long.length ? "warn" : "pass",
+    detail:
+      long.length === 0
+        ? undefined
+        : long.length === 1
+          ? `Paragraph ${long[0]?.number} runs to ${long[0]?.length} characters. Add a line break.`
+          : `Paragraphs ${listNumbers(long.map((p) => p.number))} run past ${PARAGRAPH_MAX} characters. Add line breaks.`,
   });
 
   if (!rules.hashtags) {

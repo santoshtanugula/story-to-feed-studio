@@ -26,7 +26,7 @@ Most post tools generate text. The result sounds like everyone else's. This one 
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Editor**             | Your name and your post, with a live character count against LinkedIn's 3,000 limit. Text over the limit turns the counter red but is never cut off.      |
 | **Feed preview**       | A LinkedIn-style card that shows the first three lines or 210 characters, cut at a whole word, with "see more" to expand.                                 |
-| **Checks**             | Eight checks run as you type and give one verdict: ready to post, worth a second look, or fix before posting.                                             |
+| **Checks**             | Nine checks run as you type and give one verdict: ready to post, worth a second look, or fix before posting.                                              |
 | **Opening lines**      | Three prompts on just the visible part: a person, a concrete number, and a reason to read on.                                                             |
 | **Your writing rules** | Set the length you aim for, allow or forbid hashtags and links, choose emoji use, and keep your own lists of phrases to avoid and names never to mention. |
 | **Saved draft**        | Your draft and your rules stay in this browser across refreshes. "Clear draft" removes the draft.                                                         |
@@ -54,6 +54,7 @@ Every check is plain logic in `src/lib`. There is no AI and no network call, so 
 | ------------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
 | Fits LinkedIn's limit           | Fail   | More than 3,000 characters. LinkedIn will refuse it.                                                |
 | Length you aimed for            | Warn   | Outside your own range (1,200 to 2,000 by default).                                                 |
+| Easy to read on a phone         | Warn   | A paragraph runs past 300 characters with no blank line. It says which one.                         |
 | No hashtags                     | Warn   | A hashtag is present and your rules do not allow them.                                              |
 | No links in the post            | Warn   | A link is present and your rules do not allow them.                                                 |
 | Emoji                           | Warn   | More emoji than your rule allows: none, a few (two), or any.                                        |
@@ -104,7 +105,7 @@ src/
   lib/                  pure logic, no React, fully unit-tested
     post.ts             character count, feed-preview cut, avatar initial
     rules.ts            the WritingRules type, defaults, add/remove helpers
-    preflight.ts        the eight post checks
+    preflight.ts        the nine post checks
     opening.ts          the three opening-line prompts
     draft.ts            read and write the draft in local storage
     rules-storage.ts    read and write the rules in local storage

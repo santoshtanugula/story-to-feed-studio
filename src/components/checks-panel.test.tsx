@@ -27,7 +27,11 @@ describe("ChecksPanel", () => {
   });
 
   it("says ready to post when every check passes", () => {
-    render(<ChecksPanel checks={preflight("The market was flat. ".repeat(70), DEFAULT_RULES)} />);
+    render(
+      <ChecksPanel
+        checks={preflight("The market was flat that week.\n\n".repeat(45), DEFAULT_RULES)}
+      />,
+    );
     expect(screen.getByRole("status")).toHaveTextContent("Ready to post");
   });
 });
