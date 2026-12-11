@@ -31,4 +31,22 @@ describe("FeedPreview", () => {
     fireEvent.click(screen.getByRole("button", { name: "see less" }));
     expect(article).not.toHaveTextContent(longPost);
   });
+
+  it("starts collapsed again when the post is replaced", () => {
+    const { rerender } = render(<FeedPreview name="Maya" post={longPost} />);
+    fireEvent.click(screen.getByRole("button", { name: /see more/ }));
+    rerender(<FeedPreview name="Maya" post="" />);
+    rerender(<FeedPreview name="Maya" post={`New post. ${longPost}`} />);
+    expect(screen.getByRole("button", { name: /see more/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("stays expanded while the writer keeps typing", () => {
+    const { rerender } = render(<FeedPreview name="Maya" post={longPost} />);
+    fireEvent.click(screen.getByRole("button", { name: /see more/ }));
+    rerender(<FeedPreview name="Maya" post={`${longPost} and more`} />);
+    expect(screen.getByRole("button", { name: "see less" })).toBeInTheDocument();
+  });
 });
