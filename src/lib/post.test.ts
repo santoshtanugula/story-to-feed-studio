@@ -14,7 +14,10 @@ describe("post helpers", () => {
     expect(getPostPreview("a".repeat(211))).toEqual({ text: "a".repeat(210), truncated: true });
   });
   it("shows only the first three lines while preserving line breaks", () => {
-    expect(getPostPreview("One\nTwo\nThree\nFour")).toEqual({ text: "One\nTwo\nThree", truncated: true });
+    expect(getPostPreview("One\nTwo\nThree\nFour")).toEqual({
+      text: "One\nTwo\nThree",
+      truncated: true,
+    });
   });
   it("handles an empty post and name", () => {
     expect(getPostPreview("")).toEqual({ text: "", truncated: false });
