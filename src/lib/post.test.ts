@@ -13,6 +13,27 @@ describe("post helpers", () => {
     expect(getPostPreview("a".repeat(210))).toEqual({ text: "a".repeat(210), truncated: false });
     expect(getPostPreview("a".repeat(211))).toEqual({ text: "a".repeat(210), truncated: true });
   });
+  it("cuts the preview at the last whole word inside the limit", () => {
+    const text = `${"word ".repeat(41)}management ends the post`;
+    const preview = getPostPreview(text);
+    expect(preview.truncated).toBe(true);
+    expect(preview.text).toBe("word ".repeat(41).trimEnd());
+    expect(text.startsWith(preview.text)).toBe(true);
+  });
+  it("keeps a word that ends exactly at the limit", () => {
+    const text = `${"a".repeat(205)} word and more`;
+    expect(getPostPreview(text).text).toBe(`${"a".repeat(205)} word`);
+  });
+  it("cuts mid-word when a whole-word cut would leave very little", () => {
+    const text = `Short ${"x".repeat(400)}`;
+    expect(getCharacterCount(getPostPreview(text).text)).toBe(210);
+  });
+  it("counts emoji as one character when cutting", () => {
+    const text = `${"👋 ".repeat(120)}`;
+    const preview = getPostPreview(text);
+    expect(getCharacterCount(preview.text)).toBeLessThanOrEqual(210);
+    expect(preview.text.endsWith("👋")).toBe(true);
+  });
   it("shows only the first three lines while preserving line breaks", () => {
     expect(getPostPreview("One\nTwo\nThree\nFour")).toEqual({
       text: "One\nTwo\nThree",
