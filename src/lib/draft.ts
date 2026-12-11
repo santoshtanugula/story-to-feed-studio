@@ -4,6 +4,8 @@
  * windows, strict settings), so every function fails quietly.
  */
 
+import { isBlank } from "./post";
+
 export const DRAFT_KEY = "story-to-feed:draft:v1";
 
 export interface Draft {
@@ -17,7 +19,7 @@ type ReadStorage = Pick<Storage, "getItem">;
 type WriteStorage = Pick<Storage, "setItem" | "removeItem">;
 
 export function isEmptyDraft(draft: Draft): boolean {
-  return draft.name === "" && draft.post === "";
+  return isBlank(draft.name) && isBlank(draft.post);
 }
 
 /** Turn whatever was stored into a draft; anything unreadable becomes an empty one. */

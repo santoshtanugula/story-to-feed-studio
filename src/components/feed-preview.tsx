@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Globe2, ThumbsUp, MessageSquare, Repeat2, Send, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getInitial, getPostPreview } from "@/lib/post";
+import { getInitial, getPostPreview, isBlank } from "@/lib/post";
 
 export function FeedPreview({ name, post }: { name: string; post: string }) {
   const [expanded, setExpanded] = useState(false);
@@ -38,7 +38,7 @@ export function FeedPreview({ name, post }: { name: string; post: string }) {
           </div>
         </div>
         <div className="min-h-[195px] pb-6 pt-5">
-          {post ? (
+          {!isBlank(post) ? (
             <>
               <p
                 id="preview-text"

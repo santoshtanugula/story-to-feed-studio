@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { copyText } from "@/lib/clipboard";
+import { isBlank } from "@/lib/post";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -37,7 +38,7 @@ export function CopyPostButton({ post }: { post: string }) {
       <Button
         size="sm"
         variant={state === "failed" ? "destructive" : "default"}
-        disabled={post === ""}
+        disabled={isBlank(post)}
         onClick={async () => setState((await copyText(post)) ? "copied" : "failed")}
         className="h-9 min-w-[112px]"
       >

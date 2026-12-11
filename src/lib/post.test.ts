@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCharacterCount, getInitial, getPostPreview, isOverLimit } from "./post";
+import { getCharacterCount, getInitial, getPostPreview, isBlank, isOverLimit } from "./post";
 
 describe("post helpers", () => {
   it("allows 3000 characters and flags 3001", () => {
@@ -39,6 +39,11 @@ describe("post helpers", () => {
       text: "One\nTwo\nThree",
       truncated: true,
     });
+  });
+  it("treats spaces and blank lines as no post", () => {
+    expect(isBlank("")).toBe(true);
+    expect(isBlank("  \n\t \n")).toBe(true);
+    expect(isBlank(" a ")).toBe(false);
   });
   it("handles an empty post and name", () => {
     expect(getPostPreview("")).toEqual({ text: "", truncated: false });

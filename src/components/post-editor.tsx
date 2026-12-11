@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { CopyPostButton } from "@/components/copy-post-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { getCharacterCount, isOverLimit, POST_LIMIT } from "@/lib/post";
+import { getCharacterCount, isBlank, isOverLimit, POST_LIMIT } from "@/lib/post";
 
 type PostEditorProps = {
   name: string;
@@ -26,7 +26,7 @@ type PostEditorProps = {
 
 export function PostEditor({ name, post, onNameChange, onPostChange, onClear }: PostEditorProps) {
   const overLimit = isOverLimit(post);
-  const hasDraft = name !== "" || post !== "";
+  const hasDraft = !isBlank(name) || !isBlank(post);
   return (
     <section aria-labelledby="editor-heading" className="studio-card">
       <div className="card-heading">

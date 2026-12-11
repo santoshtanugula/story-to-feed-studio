@@ -28,6 +28,12 @@ describe("PostEditor", () => {
     expect(screen.queryByText("Draft saved in this browser")).not.toBeInTheDocument();
   });
 
+  it("does not call a post of only spaces a saved draft", () => {
+    renderEditor({ post: "  \n " });
+    expect(screen.queryByText("Draft saved in this browser")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copy post" })).toBeDisabled();
+  });
+
   it("asks before clearing and clears on confirm", () => {
     const { onClear } = renderEditor({ name: "Maya", post: "A post" });
     expect(screen.getByText("Draft saved in this browser")).toBeInTheDocument();
