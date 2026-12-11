@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getCharacterCount, getInitial, getPostPreview, isBlank, isOverLimit } from "./post";
+import {
+  getCharacterCount,
+  getInitial,
+  getOverBy,
+  getPostPreview,
+  isBlank,
+  isOverLimit,
+} from "./post";
 
 describe("post helpers", () => {
   it("allows 3000 characters and flags 3001", () => {
@@ -39,6 +46,12 @@ describe("post helpers", () => {
       text: "One\nTwo\nThree",
       truncated: true,
     });
+  });
+  it("says how far over the limit a post is", () => {
+    expect(getOverBy("a".repeat(3000))).toBe(0);
+    expect(getOverBy("a".repeat(3050))).toBe(50);
+    expect(getOverBy(`${"a".repeat(3000)}👋`)).toBe(1);
+    expect(getOverBy("")).toBe(0);
   });
   it("treats spaces and blank lines as no post", () => {
     expect(isBlank("")).toBe(true);

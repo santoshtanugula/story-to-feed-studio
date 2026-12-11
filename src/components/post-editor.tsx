@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { CopyPostButton } from "@/components/copy-post-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { getCharacterCount, isBlank, isOverLimit, POST_LIMIT } from "@/lib/post";
+import { getCharacterCount, getOverBy, isBlank, POST_LIMIT } from "@/lib/post";
 
 type PostEditorProps = {
   name: string;
@@ -25,7 +25,8 @@ type PostEditorProps = {
 };
 
 export function PostEditor({ name, post, onNameChange, onPostChange, onClear }: PostEditorProps) {
-  const overLimit = isOverLimit(post);
+  const overBy = getOverBy(post);
+  const overLimit = overBy > 0;
   const hasDraft = !isBlank(name) || !isBlank(post);
   return (
     <section aria-labelledby="editor-heading" className="studio-card">
@@ -94,6 +95,11 @@ export function PostEditor({ name, post, onNameChange, onPostChange, onClear }: 
               className={`text-xs tabular-nums ${overLimit ? "font-semibold text-destructive" : "text-muted-foreground"}`}
             >
               {getCharacterCount(post)} / {POST_LIMIT}
+              {overLimit && <span>{` · ${overBy} over`}</span>}
+            </span>
+            {/* Said once on crossing the limit; the running count stays in the counter. */}
+            <span role="status" className="sr-only">
+              {overLimit ? `Your post is over LinkedIn’s limit of ${POST_LIMIT} characters.` : ""}
             </span>
             <CopyPostButton post={post} />
           </div>
