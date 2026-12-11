@@ -74,7 +74,7 @@ function PostStudio() {
             <RulesPanel rules={rules} onChange={setRules} onReset={reset} />
           </div>
           <div className="min-w-0 space-y-5">
-            <FeedPreview name={name} post={post} />
+            <FeedPreview name={name} post={post} rules={rules} />
             <OpeningPanel checks={opening} />
           </div>
         </div>
