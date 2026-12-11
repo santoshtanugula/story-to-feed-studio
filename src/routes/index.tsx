@@ -11,6 +11,7 @@ import { useDraft } from "@/hooks/use-draft";
 import { useRules } from "@/hooks/use-rules";
 import { openingChecks } from "@/lib/opening";
 import { preflight } from "@/lib/preflight";
+import { SITE_URL, socialImageMeta } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,7 +30,9 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...socialImageMeta(),
     ],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
   }),
   component: PostStudio,
 });
