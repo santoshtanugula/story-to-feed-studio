@@ -12,29 +12,86 @@ export function FeedPreview({ name, post }: { name: string; post: string }) {
     <section aria-labelledby="preview-heading" className="studio-card overflow-hidden">
       <div className="card-heading">
         <Eye className="size-[18px] text-primary" aria-hidden="true" />
-        <h2 id="preview-heading" className="text-base font-semibold">Feed preview</h2>
-        <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-success" />Live</span>
+        <h2 id="preview-heading" className="text-base font-semibold">
+          Feed preview
+        </h2>
+        <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-success" />
+          Live
+        </span>
       </div>
       <article aria-label="LinkedIn post preview" className="px-5 pt-6 sm:px-6">
         <div className="flex items-center gap-3">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-avatar text-xl font-semibold text-primary" aria-label={`${displayName} avatar`}>{getInitial(name)}</div>
+          <div
+            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-avatar text-xl font-semibold text-primary"
+            aria-label={`${displayName} avatar`}
+          >
+            {getInitial(name)}
+          </div>
           <div className="min-w-0">
             <p className="break-words text-sm font-semibold">{displayName}</p>
-            <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><span>Just now</span><span aria-hidden="true">·</span><Globe2 className="size-3" aria-label="Public post" /></div>
+            <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+              <span>Just now</span>
+              <span aria-hidden="true">·</span>
+              <Globe2 className="size-3" aria-label="Public post" />
+            </div>
           </div>
         </div>
         <div className="min-h-[195px] pb-6 pt-5">
           {post ? (
             <>
-              <p id="preview-text" className="whitespace-pre-wrap break-words text-sm leading-[1.75]">{expanded ? post : preview.text}</p>
-              {preview.truncated && <Button variant="link" className="h-auto min-h-8 px-0 py-1 text-sm font-normal text-muted-foreground" aria-expanded={expanded} aria-controls="preview-text" onClick={() => setExpanded(!expanded)}>{expanded ? "see less" : "… see more"}</Button>}
+              <p
+                id="preview-text"
+                className="whitespace-pre-wrap break-words text-sm leading-[1.75]"
+              >
+                {expanded ? post : preview.text}
+              </p>
+              {preview.truncated && (
+                <Button
+                  variant="link"
+                  className="h-auto min-h-8 px-0 py-1 text-sm font-normal text-muted-foreground"
+                  aria-expanded={expanded}
+                  aria-controls="preview-text"
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  {expanded ? "see less" : "… see more"}
+                </Button>
+              )}
             </>
-          ) : <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">Your story starts here.</p>}
+          ) : (
+            <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
+              Your story starts here.
+            </p>
+          )}
         </div>
-        <div aria-hidden="true" className="flex items-center gap-1.5 border-t py-3 text-xs text-muted-foreground"><span className="flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground"><ThumbsUp className="size-2.5" /></span><span>Be the first to react</span></div>
+        <div
+          aria-hidden="true"
+          className="flex items-center gap-1.5 border-t py-3 text-xs text-muted-foreground"
+        >
+          <span className="flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <ThumbsUp className="size-2.5" />
+          </span>
+          <span>Be the first to react</span>
+        </div>
       </article>
-      <div aria-hidden="true" className="grid grid-cols-4 border-t px-3 py-4 text-xs font-medium text-muted-foreground">
-        {[{ icon: ThumbsUp, label: "Like" }, { icon: MessageSquare, label: "Comment" }, { icon: Repeat2, label: "Repost" }, { icon: Send, label: "Send" }].map(({ icon: Icon, label }) => <span key={label} className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center"><Icon className="size-[18px]" />{label}</span>)}
+      <div
+        aria-hidden="true"
+        className="grid grid-cols-4 border-t px-3 py-4 text-xs font-medium text-muted-foreground"
+      >
+        {[
+          { icon: ThumbsUp, label: "Like" },
+          { icon: MessageSquare, label: "Comment" },
+          { icon: Repeat2, label: "Repost" },
+          { icon: Send, label: "Send" },
+        ].map(({ icon: Icon, label }) => (
+          <span
+            key={label}
+            className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center"
+          >
+            <Icon className="size-[18px]" />
+            {label}
+          </span>
+        ))}
       </div>
     </section>
   );
