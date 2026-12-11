@@ -1,4 +1,16 @@
-import { PenLine } from "lucide-react";
+import { PenLine, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getCharacterCount, isOverLimit, POST_LIMIT } from "@/lib/post";
@@ -8,10 +20,12 @@ type PostEditorProps = {
   post: string;
   onNameChange: (name: string) => void;
   onPostChange: (post: string) => void;
+  onClear: () => void;
 };
 
-export function PostEditor({ name, post, onNameChange, onPostChange }: PostEditorProps) {
+export function PostEditor({ name, post, onNameChange, onPostChange, onClear }: PostEditorProps) {
   const overLimit = isOverLimit(post);
+  const hasDraft = name !== "" || post !== "";
   return (
     <section aria-labelledby="editor-heading" className="studio-card">
       <div className="card-heading">
@@ -19,7 +33,9 @@ export function PostEditor({ name, post, onNameChange, onPostChange }: PostEdito
         <h2 id="editor-heading" className="text-base font-semibold">
           Your post
         </h2>
-        <span className="ml-auto text-xs text-muted-foreground">Draft</span>
+        <span className="ml-auto text-xs text-muted-foreground">
+          {hasDraft ? "Draft saved in this browser" : "Draft"}
+        </span>
       </div>
       <div className="p-5 sm:p-6">
         <label htmlFor="your-name" className="mb-2 block text-sm font-medium">
@@ -45,7 +61,32 @@ export function PostEditor({ name, post, onNameChange, onPostChange }: PostEdito
           aria-invalid={overLimit}
           className="min-h-[330px] resize-y bg-card p-4 text-base leading-7 shadow-none"
         />
-        <div className="mt-3 flex items-center justify-end">
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={!hasDraft}
+                className="h-9 px-2 text-xs text-muted-foreground"
+              >
+                <Trash2 className="size-3.5" aria-hidden="true" />
+                Clear draft
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Clear this draft?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Your name and post are removed from this browser. This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep draft</AlertDialogCancel>
+                <AlertDialogAction onClick={onClear}>Clear draft</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <span
             id="character-count"
             className={`text-xs tabular-nums ${overLimit ? "font-semibold text-destructive" : "text-muted-foreground"}`}
