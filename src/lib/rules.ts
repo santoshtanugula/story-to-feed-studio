@@ -93,3 +93,31 @@ export function phrasePattern(phrase: AvoidPhrase): RegExp {
     new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(phrase.text.trim())}(?![\\p{L}\\p{N}])`, "iu")
   );
 }
+
+const sameText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** A phrase by its text: a starter phrase keeps its pattern, anything else is matched as written. */
+export function toAvoidPhrase(text: string): AvoidPhrase {
+  const clean = text.trim();
+  return STARTER_AVOID.find((p) => sameText(p.text, clean)) ?? { text: clean };
+}
+
+/** Add a phrase to avoid. Blank text and phrases already listed change nothing. */
+export function addAvoidPhrase(rules: WritingRules, text: string): WritingRules {
+  if (!text.trim() || rules.avoid.some((p) => sameText(p.text, text))) return rules;
+  return { ...rules, avoid: [...rules.avoid, toAvoidPhrase(text)] };
+}
+
+export function removeAvoidPhrase(rules: WritingRules, text: string): WritingRules {
+  return { ...rules, avoid: rules.avoid.filter((p) => !sameText(p.text, text)) };
+}
+
+/** Add a name that must never appear. Blank text and names already listed change nothing. */
+export function addNeverMention(rules: WritingRules, name: string): WritingRules {
+  if (!name.trim() || rules.neverMention.some((n) => sameText(n, name))) return rules;
+  return { ...rules, neverMention: [...rules.neverMention, name.trim()] };
+}
+
+export function removeNeverMention(rules: WritingRules, name: string): WritingRules {
+  return { ...rules, neverMention: rules.neverMention.filter((n) => !sameText(n, name)) };
+}

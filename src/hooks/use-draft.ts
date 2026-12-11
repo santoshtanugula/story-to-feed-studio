@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  browserStorage,
-  clearDraft,
-  EMPTY_DRAFT,
-  loadDraft,
-  saveDraft,
-  type Draft,
-} from "@/lib/draft";
+import { clearDraft, EMPTY_DRAFT, loadDraft, saveDraft, type Draft } from "@/lib/draft";
+import { browserStorage } from "@/lib/storage";
 
 /**
  * The name and post being written, kept in local storage between visits.

@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_RULES, LINKEDIN_MAX_CHARS, normalizeRules, phrasePattern } from "./rules";
+import {
+  addAvoidPhrase,
+  addNeverMention,
+  DEFAULT_RULES,
+  LINKEDIN_MAX_CHARS,
+  normalizeRules,
+  phrasePattern,
+  removeAvoidPhrase,
+  removeNeverMention,
+  toAvoidPhrase,
+} from "./rules";
 
 describe("normalizeRules", () => {
   it("falls back to the defaults for missing input", () => {
@@ -29,5 +39,46 @@ describe("phrasePattern", () => {
   it("escapes special characters in the writer's own phrases", () => {
     expect(phrasePattern({ text: "C++ (expert)" }).test("a C++ (expert) here")).toBe(true);
     expect(() => phrasePattern({ text: "C++ (expert)" })).not.toThrow();
+  });
+});
+
+describe("editing the phrase and name lists", () => {
+  it("adds a new phrase, trimmed", () => {
+    const rules = addAvoidPhrase(DEFAULT_RULES, "  synergy ");
+    expect(rules.avoid.at(-1)).toEqual({ text: "synergy" });
+    expect(rules.avoid).toHaveLength(DEFAULT_RULES.avoid.length + 1);
+  });
+
+  it("ignores blanks and phrases already listed, whatever the case", () => {
+    expect(addAvoidPhrase(DEFAULT_RULES, "   ")).toBe(DEFAULT_RULES);
+    expect(addAvoidPhrase(DEFAULT_RULES, "Leverage")).toBe(DEFAULT_RULES);
+  });
+
+  it("removes a phrase and leaves the rest", () => {
+    const rules = removeAvoidPhrase(DEFAULT_RULES, "DELVE");
+    expect(rules.avoid.some((p) => p.text === "delve")).toBe(false);
+    expect(rules.avoid).toHaveLength(DEFAULT_RULES.avoid.length - 1);
+  });
+
+  it("gives a starter phrase its pattern when it is added back", () => {
+    const without = removeAvoidPhrase(DEFAULT_RULES, "game-changer");
+    const back = addAvoidPhrase(without, "Game-Changer");
+    expect(phrasePattern(back.avoid.at(-1)!).test("a game changer")).toBe(true);
+    expect(toAvoidPhrase("my own phrase")).toEqual({ text: "my own phrase" });
+  });
+
+  it("adds and removes names never to mention", () => {
+    const added = addNeverMention(DEFAULT_RULES, " Acme ");
+    expect(added.neverMention).toEqual(["Acme"]);
+    expect(addNeverMention(added, "acme")).toBe(added);
+    expect(addNeverMention(added, "")).toBe(added);
+    expect(removeNeverMention(added, "ACME").neverMention).toEqual([]);
+  });
+
+  it("does not change the rules it was given", () => {
+    const before = DEFAULT_RULES.avoid.length;
+    addAvoidPhrase(DEFAULT_RULES, "synergy");
+    removeAvoidPhrase(DEFAULT_RULES, "delve");
+    expect(DEFAULT_RULES.avoid).toHaveLength(before);
   });
 });
