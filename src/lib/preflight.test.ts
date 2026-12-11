@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstPersonLines, overall, preflight } from "./preflight";
+import { firstPersonLines, longParagraphs, overall, PARAGRAPH_MAX, preflight } from "./preflight";
 import { DEFAULT_RULES, normalizeRules } from "./rules";
 
 const statusOf = (text: string, id: string, rules = DEFAULT_RULES) =>
@@ -60,6 +60,46 @@ describe("preflight", () => {
       "My manager laughed.",
     ]);
     expect(statusOf("I quit in 2019.", "verify")).toBe("warn");
+  });
+});
+
+describe("long paragraphs", () => {
+  const short = "A short paragraph.";
+  const long = "word ".repeat(70).trim();
+  const detailOf = (text: string) =>
+    preflight(text, DEFAULT_RULES).find((c) => c.id === "paragraphs")?.detail;
+
+  it("finds none in a post of short paragraphs", () => {
+    expect(longParagraphs(`${short}\n\n${short}`)).toEqual([]);
+    expect(statusOf(`${short}\n\n${short}`, "paragraphs")).toBe("pass");
+  });
+
+  it("allows a paragraph of exactly the limit", () => {
+    expect(longParagraphs("a".repeat(PARAGRAPH_MAX))).toEqual([]);
+    expect(longParagraphs("a".repeat(PARAGRAPH_MAX + 1))).toEqual([
+      { number: 1, length: PARAGRAPH_MAX + 1 },
+    ]);
+  });
+
+  it("numbers paragraphs by blank lines and says which one is long", () => {
+    const post = `${short}\n\n${long}\n\n\n${short}`;
+    expect(longParagraphs(post)).toEqual([{ number: 2, length: 349 }]);
+    expect(statusOf(post, "paragraphs")).toBe("warn");
+    expect(detailOf(post)).toBe("Paragraph 2 runs to 349 characters. Add a line break.");
+  });
+
+  it("treats lines with no blank line between them as one paragraph", () => {
+    const post = `${"a".repeat(200)}\n${"b".repeat(200)}`;
+    expect(longParagraphs(post)).toEqual([{ number: 1, length: 401 }]);
+  });
+
+  it("lists several long paragraphs together", () => {
+    const post = `${long}\n\n${short}\n\n${long}\n\n${long}`;
+    expect(detailOf(post)).toBe("Paragraphs 1, 3 and 4 run past 300 characters. Add line breaks.");
+  });
+
+  it("counts an emoji as one character", () => {
+    expect(longParagraphs("👋".repeat(PARAGRAPH_MAX))).toEqual([]);
   });
 });
 
