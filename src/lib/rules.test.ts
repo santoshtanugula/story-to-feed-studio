@@ -3,6 +3,7 @@ import {
   addAvoidPhrase,
   addNeverMention,
   DEFAULT_RULES,
+  describeRules,
   LINKEDIN_MAX_CHARS,
   normalizeRules,
   phrasePattern,
@@ -80,5 +81,37 @@ describe("editing the phrase and name lists", () => {
     addAvoidPhrase(DEFAULT_RULES, "synergy");
     removeAvoidPhrase(DEFAULT_RULES, "delve");
     expect(DEFAULT_RULES.avoid).toHaveLength(before);
+  });
+});
+
+describe("describeRules", () => {
+  it("sums up the defaults", () => {
+    expect(describeRules(DEFAULT_RULES)).toEqual([
+      "1,200–2,000 characters",
+      "no hashtags",
+      "no links",
+      "a few emoji",
+      "13 phrases avoided",
+    ]);
+  });
+
+  it("reflects every changed setting and counts names without listing them", () => {
+    const rules = normalizeRules({
+      lengthMin: 300,
+      lengthMax: 900,
+      hashtags: true,
+      links: true,
+      emoji: "none",
+      avoid: [{ text: "synergy" }],
+      neverMention: ["Acme"],
+    });
+    expect(describeRules(rules)).toEqual([
+      "300–900 characters",
+      "hashtags allowed",
+      "links allowed",
+      "no emoji",
+      "1 phrase avoided",
+      "1 name never mentioned",
+    ]);
   });
 });

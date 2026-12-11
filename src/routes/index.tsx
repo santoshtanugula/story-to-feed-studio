@@ -5,6 +5,7 @@ import { PostEditor } from "@/components/post-editor";
 import { ChecksPanel } from "@/components/checks-panel";
 import { FeedPreview } from "@/components/feed-preview";
 import { OpeningPanel } from "@/components/opening-panel";
+import { RulesPanel } from "@/components/rules-panel";
 import { Button } from "@/components/ui/button";
 import { useDraft } from "@/hooks/use-draft";
 import { useRules } from "@/hooks/use-rules";
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/")({
 
 function PostStudio() {
   const { name, post, setName, setPost, clear } = useDraft();
-  const { rules } = useRules();
+  const { rules, setRules, reset } = useRules();
   const checks = useMemo(() => preflight(post, rules), [post, rules]);
   const opening = useMemo(() => openingChecks(post), [post]);
 
@@ -70,6 +71,7 @@ function PostStudio() {
               onClear={clear}
             />
             <ChecksPanel checks={checks} />
+            <RulesPanel rules={rules} onChange={setRules} onReset={reset} />
           </div>
           <div className="min-w-0 space-y-5">
             <FeedPreview name={name} post={post} />

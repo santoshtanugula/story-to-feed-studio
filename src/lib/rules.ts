@@ -121,3 +121,26 @@ export function addNeverMention(rules: WritingRules, name: string): WritingRules
 export function removeNeverMention(rules: WritingRules, name: string): WritingRules {
   return { ...rules, neverMention: rules.neverMention.filter((n) => !sameText(n, name)) };
 }
+
+const emojiSummary: Record<EmojiUse, string> = {
+  none: "no emoji",
+  few: "a few emoji",
+  free: "any emoji",
+};
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The rules in a few words, for showing them without opening the settings. */
+export function describeRules(rules: WritingRules): string[] {
+  const parts = [
+    `${rules.lengthMin.toLocaleString("en")}–${rules.lengthMax.toLocaleString("en")} characters`,
+    rules.hashtags ? "hashtags allowed" : "no hashtags",
+    rules.links ? "links allowed" : "no links",
+    emojiSummary[rules.emoji],
+    `${plural(rules.avoid.length, "phrase", "phrases")} avoided`,
+  ];
+  if (rules.neverMention.length > 0) {
+    parts.push(`${plural(rules.neverMention.length, "name", "names")} never mentioned`);
+  }
+  return parts;
+}
