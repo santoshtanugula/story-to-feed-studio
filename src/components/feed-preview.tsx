@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Globe2, ThumbsUp, MessageSquare, Repeat2, Send, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getInitial, getPostPreview, isBlank } from "@/lib/post";
@@ -7,6 +7,12 @@ export function FeedPreview({ name, post }: { name: string; post: string }) {
   const [expanded, setExpanded] = useState(false);
   const preview = getPostPreview(post);
   const displayName = name.trim() || "Your name";
+
+  // A post short enough to show in full has nothing to expand, so the next
+  // long post starts collapsed, as it would in the feed.
+  useEffect(() => {
+    if (!preview.truncated) setExpanded(false);
+  }, [preview.truncated]);
 
   return (
     <section aria-labelledby="preview-heading" className="studio-card overflow-hidden">
