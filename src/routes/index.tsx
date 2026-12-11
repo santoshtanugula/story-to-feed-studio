@@ -4,8 +4,10 @@ import { ArrowUpRight, Github, PenLine } from "lucide-react";
 import { PostEditor } from "@/components/post-editor";
 import { ChecksPanel } from "@/components/checks-panel";
 import { FeedPreview } from "@/components/feed-preview";
+import { OpeningPanel } from "@/components/opening-panel";
 import { Button } from "@/components/ui/button";
 import { useDraft } from "@/hooks/use-draft";
+import { openingChecks } from "@/lib/opening";
 import { preflight } from "@/lib/preflight";
 import { DEFAULT_RULES } from "@/lib/rules";
 
@@ -34,6 +36,7 @@ export const Route = createFileRoute("/")({
 function PostStudio() {
   const { name, post, setName, setPost, clear } = useDraft();
   const checks = useMemo(() => preflight(post, DEFAULT_RULES), [post]);
+  const opening = useMemo(() => openingChecks(post), [post]);
 
   return (
     <div className="min-h-screen">
@@ -67,7 +70,10 @@ function PostStudio() {
             />
             <ChecksPanel checks={checks} />
           </div>
-          <FeedPreview name={name} post={post} />
+          <div className="min-w-0 space-y-5">
+            <FeedPreview name={name} post={post} />
+            <OpeningPanel checks={opening} />
+          </div>
         </div>
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">
           <span>Open source · MIT licence</span>
