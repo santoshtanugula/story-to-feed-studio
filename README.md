@@ -1,39 +1,161 @@
 # LinkedIn Post Studio
 
-A free, open-source single-page tool for professionals to write LinkedIn posts from their own stories, in their own voice, and preview them before posting.
+Write a LinkedIn post from your own story, check it against your own writing rules, and see how it will look in the feed before you post.
 
-## What it does
+**Live demo: [story-to-feed-studio.lovable.app](https://story-to-feed-studio.lovable.app)**
 
-- Edit your name and post with a live character counter. The counter turns red above 3000 characters; your text is never cut off.
-- Preview a LinkedIn-style feed item with a name-initial avatar and preserved line breaks.
-- Preview the first three lines or 210 characters, then expand with “see more” and collapse with “see less”.
-- Display a placeholder Checks panel with an empty results list. Its amber badge is a placeholder, not a completed assessment. Green and red presentation states are ready for future check logic.
-- Work on desktop and phone without signing in.
+[![CI](https://github.com/santoshtanugula/story-to-feed-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/santoshtanugula/story-to-feed-studio/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-This version is frontend only. There are no AI calls, automated post checks, database, sign-in, saving, or LinkedIn publishing. Drafts exist only while the page is open and are lost on refresh. Feed reactions and action labels are decorative, not interactive.
+![The editor on the left, the feed preview and opening-line checks on the right](docs/screenshot.png)
 
-## Development
+No sign-in. No AI writing your post for you. What you type stays in your browser.
 
-Requires Bun and a current Node.js version.
+## Why
+
+Most post tools generate text. The result sounds like everyone else's. This one starts from the other end: you write the story, and the tool does the checking a careful editor would do.
+
+- Did a phrase you never use slip in?
+- Did you name someone you must not name?
+- Does the part people see before "see more" give them a reason to tap?
+- Is every "I" and "my" line something that really happened?
+
+## Features
+
+| Feature                | What it does                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Editor**             | Your name and your post, with a live character count against LinkedIn's 3,000 limit. Text over the limit turns the counter red but is never cut off.      |
+| **Feed preview**       | A LinkedIn-style card that shows the first three lines or 210 characters, cut at a whole word, with "see more" to expand.                                 |
+| **Checks**             | Eight checks run as you type and give one verdict: ready to post, worth a second look, or fix before posting.                                             |
+| **Opening lines**      | Three prompts on just the visible part: a person, a concrete number, and a reason to read on.                                                             |
+| **Your writing rules** | Set the length you aim for, allow or forbid hashtags and links, choose emoji use, and keep your own lists of phrases to avoid and names never to mention. |
+| **Saved draft**        | Your draft and your rules stay in this browser across refreshes. "Clear draft" removes the draft.                                                         |
+| **Copy post**          | One button copies the post exactly as written, ready to paste into LinkedIn.                                                                              |
+
+Works on a phone as well as a desktop:
+
+<img src="docs/phone.png" alt="The checks, writing rules and feed preview on a phone" width="300">
+
+## Usage
+
+1. Open the [live demo](https://story-to-feed-studio.lovable.app), or run it locally (see [Install](#install)).
+2. Type your name and write your post.
+3. Read the **Checks** and **Opening lines** panels. Green needs nothing, amber is worth a look, red should be fixed.
+4. Open **Your writing rules** to make the checks yours: add the phrases you never want to use and the names you must never mention.
+5. Press **Copy post** and paste it into LinkedIn.
+
+![The writing rules card, open](docs/writing-rules.png)
+
+## The checks
+
+Every check is plain logic in `src/lib`. There is no AI and no network call, so the same post always gets the same result.
+
+| Check                           | Result | Rule                                                                                                |
+| ------------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
+| Fits LinkedIn's limit           | Fail   | More than 3,000 characters. LinkedIn will refuse it.                                                |
+| Length you aimed for            | Warn   | Outside your own range (1,200 to 2,000 by default).                                                 |
+| No hashtags                     | Warn   | A hashtag is present and your rules do not allow them.                                              |
+| No links in the post            | Warn   | A link is present and your rules do not allow them.                                                 |
+| Emoji                           | Warn   | More emoji than your rule allows: none, a few (two), or any.                                        |
+| None of your avoided phrases    | Warn   | A phrase from your list appears, matched as a whole phrase in any case.                             |
+| No names you never mention      | Fail   | A name from your never-mention list appears.                                                        |
+| Every "I" and "my" line is true | Warn   | Counts first-person lines and asks you to confirm each one happened. The tool cannot know; you can. |
+
+Opening-line prompts only ever warn:
+
+| Prompt                  | Passes when the visible part…                                                    |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| A person in the opening | has "I", "we", "you" or a person such as a manager or a friend                   |
+| A concrete number       | has a digit or a number word                                                     |
+| A reason to read on     | ends on a question, an open line, or mid-thought rather than a finished sentence |
+
+Characters are counted as Unicode code points, so an emoji is one character, the way a reader sees it.
+
+## Install
+
+You need [Bun](https://bun.sh).
 
 ```sh
+git clone https://github.com/santoshtanugula/story-to-feed-studio.git
+cd story-to-feed-studio
 bun install
 bun run dev
-bun run test --maxWorkers=2
 ```
 
-## Code organisation
+Then open the address the terminal prints.
 
-- `src/routes/index.tsx`: the single page and in-memory draft state.
-- `src/components/post-editor.tsx`: name, story editor, and counter.
-- `src/components/checks-panel.tsx`: placeholder summary and future check results.
-- `src/components/feed-preview.tsx`: feed item and expansion interaction.
-- `src/lib/post.ts`: pure character, avatar, and truncation helpers. Future check logic belongs in `src/lib`.
-- `src/lib/post.test.ts`: unit tests for the deterministic post rules.
-- `src/styles.css`: shared semantic design tokens.
+## Tests
 
-Built with React, TypeScript, TanStack Start, Tailwind CSS, and shadcn/ui. No backend is connected.
+```sh
+bun run test          # unit and component tests (Vitest + Testing Library)
+bun run lint          # ESLint
+bunx tsc --noEmit     # type-check
+bun run build         # production build
+```
+
+All four run on every pull request through GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)).
+
+The rules live in pure functions, so most tests need no browser: give a post and a set of rules, assert the checks that come back.
+
+## Architecture
+
+```
+src/
+  lib/                  pure logic, no React, fully unit-tested
+    post.ts             character count, feed-preview cut, avatar initial
+    rules.ts            the WritingRules type, defaults, add/remove helpers
+    preflight.ts        the eight post checks
+    opening.ts          the three opening-line prompts
+    draft.ts            read and write the draft in local storage
+    rules-storage.ts    read and write the rules in local storage
+    clipboard.ts        copy with a clear success or failure
+  hooks/
+    use-draft.ts        draft state, restored after first render
+    use-rules.ts        rules state, restored after first render
+  components/
+    post-editor.tsx     name, post, counter, clear and copy
+    feed-preview.tsx    the LinkedIn-style card
+    checks-panel.tsx    post checks with one verdict
+    opening-panel.tsx   opening-line prompts
+    rules-panel.tsx     the settings card
+    check-list.tsx      the row list both panels share
+    ui/                 shadcn/ui components (generated)
+  routes/index.tsx      the single page that wires it together
+```
+
+Three rules keep it simple:
+
+1. **Logic lives in `src/lib`.** Components render what the functions return and never decide a rule themselves.
+2. **Storage fails quietly.** In a private window or with storage blocked, the app still works; it just does not remember.
+3. **Server and browser start the same.** The page is server-rendered, so saved state is read after the first render to avoid a mismatch.
+
+Built with React 19, TypeScript, TanStack Start, Tailwind CSS 4, shadcn/ui and Vitest.
+
+## Deploy
+
+The live demo is published from this repository through [Lovable](https://lovable.dev), which builds `main` and hosts it.
+
+To host it yourself:
+
+```sh
+bun run build
+bun run preview       # serve the production build locally
+```
+
+The build output is a standard Nitro server bundle. There is no database and there are no environment variables to set.
+
+## Privacy
+
+Your draft, your rules and your never-mention names are stored in your browser's local storage and nowhere else. The app never sends your text anywhere. The hosted demo reports runtime errors to its host for debugging; those reports carry the error, not what you typed. Clearing your browser data, or "Clear draft" and "Reset to defaults", removes them.
+
+## Contributing
+
+Issues and pull requests are welcome. Good first steps:
+
+- Look at the [open issues](https://github.com/santoshtanugula/story-to-feed-studio/issues).
+- A new check is a pure function in `src/lib` plus tests. See `opening.ts` for a short example.
+- Run the four commands under [Tests](#tests) before opening a pull request.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
