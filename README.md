@@ -151,7 +151,7 @@ Your draft, your rules and your never-mention names are stored in your browser's
 
 ## Contributing
 
-Issues and pull requests are welcome. Good first steps:
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the details. Good first steps:
 
 - Look at the [open issues](https://github.com/santoshtanugula/story-to-feed-studio/issues).
 - A new check is a pure function in `src/lib` plus tests. See `opening.ts` for a short example.

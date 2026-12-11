@@ -1,0 +1,32 @@
+name: Check proposal
+description: Suggest a new check or opening-line prompt
+labels: [enhancement]
+body:
+  - type: textarea
+    id: looks-for
+    attributes:
+      label: What should the check look for?
+    validations:
+      required: true
+  - type: textarea
+    id: passes
+    attributes:
+      label: A post that should pass
+    validations:
+      required: true
+  - type: textarea
+    id: flagged
+    attributes:
+      label: A post that should be flagged
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Should it warn or fail?
+      description: Matters of taste warn. Only hard limits fail.
+      options:
+        - Warn
+        - Fail
+    validations:
+      required: true
