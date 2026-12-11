@@ -16,15 +16,6 @@ export const EMPTY_DRAFT: Draft = { name: "", post: "" };
 type ReadStorage = Pick<Storage, "getItem">;
 type WriteStorage = Pick<Storage, "setItem" | "removeItem">;
 
-/** The browser's local storage, or null where it is not available. */
-export function browserStorage(): Storage | null {
-  try {
-    return typeof window === "undefined" ? null : window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 export function isEmptyDraft(draft: Draft): boolean {
   return draft.name === "" && draft.post === "";
 }

@@ -7,9 +7,9 @@ import { FeedPreview } from "@/components/feed-preview";
 import { OpeningPanel } from "@/components/opening-panel";
 import { Button } from "@/components/ui/button";
 import { useDraft } from "@/hooks/use-draft";
+import { useRules } from "@/hooks/use-rules";
 import { openingChecks } from "@/lib/opening";
 import { preflight } from "@/lib/preflight";
-import { DEFAULT_RULES } from "@/lib/rules";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,7 +35,8 @@ export const Route = createFileRoute("/")({
 
 function PostStudio() {
   const { name, post, setName, setPost, clear } = useDraft();
-  const checks = useMemo(() => preflight(post, DEFAULT_RULES), [post]);
+  const { rules } = useRules();
+  const checks = useMemo(() => preflight(post, rules), [post, rules]);
   const opening = useMemo(() => openingChecks(post), [post]);
 
   return (
