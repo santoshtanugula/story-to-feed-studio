@@ -5,6 +5,11 @@ export function getCharacterCount(text: string): number {
   return Array.from(text).length;
 }
 
+/** True when there is nothing to read: empty, or only spaces and line breaks. */
+export function isBlank(text: string): boolean {
+  return text.trim() === "";
+}
+
 export function isOverLimit(text: string): boolean {
   return getCharacterCount(text) > POST_LIMIT;
 }

@@ -62,8 +62,14 @@ describe("draft storage", () => {
     expect(() => clearDraft(blocked)).not.toThrow();
   });
 
+  it("does not store a draft that is only spaces", () => {
+    saveDraft(window.localStorage, { name: "  ", post: " \n " });
+    expect(window.localStorage.getItem(DRAFT_KEY)).toBeNull();
+  });
+
   it("knows an empty draft from one with only a name", () => {
     expect(isEmptyDraft(EMPTY_DRAFT)).toBe(true);
+    expect(isEmptyDraft({ name: " ", post: "\n" })).toBe(true);
     expect(isEmptyDraft({ name: "Maya", post: "" })).toBe(false);
   });
 });
