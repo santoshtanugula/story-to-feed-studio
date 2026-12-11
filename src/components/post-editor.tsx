@@ -11,6 +11,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { CopyPostButton } from "@/components/copy-post-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { getCharacterCount, isOverLimit, POST_LIMIT } from "@/lib/post";
@@ -87,12 +88,15 @@ export function PostEditor({ name, post, onNameChange, onPostChange, onClear }: 
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          <span
-            id="character-count"
-            className={`text-xs tabular-nums ${overLimit ? "font-semibold text-destructive" : "text-muted-foreground"}`}
-          >
-            {getCharacterCount(post)} / {POST_LIMIT}
-          </span>
+          <div className="flex items-center gap-3">
+            <span
+              id="character-count"
+              className={`text-xs tabular-nums ${overLimit ? "font-semibold text-destructive" : "text-muted-foreground"}`}
+            >
+              {getCharacterCount(post)} / {POST_LIMIT}
+            </span>
+            <CopyPostButton post={post} />
+          </div>
         </div>
       </div>
     </section>
