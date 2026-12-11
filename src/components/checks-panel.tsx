@@ -1,4 +1,5 @@
 import { CircleAlert, CircleCheck, CircleX, ShieldCheck } from "lucide-react";
+import { CheckList } from "@/components/check-list";
 import { overall, type Check, type CheckStatus } from "@/lib/preflight";
 
 const summaries = {
@@ -14,18 +15,6 @@ const summaries = {
     icon: CircleX,
   },
 } satisfies Record<CheckStatus, unknown>;
-
-const rowColour: Record<CheckStatus, string> = {
-  pass: "text-success",
-  warn: "text-warning",
-  fail: "text-destructive",
-};
-
-const statusWord: Record<CheckStatus, string> = {
-  pass: "Passed",
-  warn: "Check",
-  fail: "Fix",
-};
 
 export function ChecksPanel({ checks }: { checks: Check[] }) {
   const summary = checks.length ? summaries[overall(checks)] : null;
@@ -53,24 +42,7 @@ export function ChecksPanel({ checks }: { checks: Check[] }) {
             Start writing and your post is checked as you type.
           </p>
         ) : (
-          <ul aria-label="Post checks" className="space-y-2.5">
-            {checks.map((check) => {
-              const Icon = summaries[check.status].icon;
-              return (
-                <li key={check.id} className="flex gap-2.5 text-sm leading-5">
-                  <Icon
-                    className={`mt-0.5 size-4 shrink-0 ${rowColour[check.status]}`}
-                    aria-hidden="true"
-                  />
-                  <span className="min-w-0 break-words">
-                    <span className="sr-only">{statusWord[check.status]}: </span>
-                    <span className="font-medium">{check.label}</span>
-                    {check.detail && <span className="text-muted-foreground"> {check.detail}</span>}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <CheckList checks={checks} label="Post checks" />
         )}
       </div>
     </section>
