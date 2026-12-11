@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application structure
+- Keep draft state in the index route and presentation in focused components; this keeps the frontend-only slice easy to extend without introducing persistence.
+- Keep character counting, avatar initials, preview truncation, and future checks as pure functions in `src/lib` with rule tests; rendering must not become the source of truth for post rules.
+- Treat the Checks badge as a presentation placeholder until a check engine exists; do not imply an assessment has run.
+- Use Unicode code points for the character counter and preview slicing to avoid splitting surrogate-pair emoji.

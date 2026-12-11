@@ -1,23 +1,57 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { ArrowUpRight, Github, PenLine } from "lucide-react";
+import { PostEditor } from "@/components/post-editor";
+import { ChecksPanel } from "@/components/checks-panel";
+import { FeedPreview } from "@/components/feed-preview";
+import { Button } from "@/components/ui/button";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "LinkedIn Post Studio — Your story, your voice" },
+      { name: "description", content: "A free, open-source space to write a LinkedIn post from your own story and preview it before posting." },
+      { property: "og:title", content: "LinkedIn Post Studio" },
+      { property: "og:description", content: "Write posts from your own stories, in your own voice, and check them before you post." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: PostStudio,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function PostStudio() {
+  const [name, setName] = useState("");
+  const [post, setPost] = useState("");
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen">
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-[1160px] items-center gap-3 px-5 py-5 sm:px-8">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground"><PenLine className="size-5" aria-hidden="true" /></div>
+          <span className="text-base font-semibold">LinkedIn Post Studio</span>
+          <span className="ml-auto hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><span className="size-1.5 rounded-full bg-success" />Free & open source</span>
+        </div>
+      </header>
+      <main className="mx-auto max-w-[1160px] px-5 pb-10 pt-10 sm:px-8 sm:pt-12">
+        <div className="mb-8 sm:mb-9">
+          <h1 className="text-[30px] font-semibold leading-tight">LinkedIn Post Studio</h1>
+          <p className="mt-3 max-w-[720px] text-sm leading-6 text-muted-foreground sm:text-base">Write posts from your own stories, in your own voice, and check them before you post.</p>
+        </div>
+        <div className="grid items-start gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-7">
+          <div className="min-w-0 space-y-5">
+            <PostEditor name={name} post={post} onNameChange={setName} onPostChange={setPost} />
+            <ChecksPanel />
+          </div>
+          <FeedPreview name={name} post={post} />
+        </div>
+        <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">
+          <span>Open source · MIT licence</span>
+          <Button variant="link" size="sm" asChild className="h-9 px-0 text-xs text-muted-foreground">
+            <a href="https://github.com/your-username/linkedin-post-studio" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (placeholder)"><Github className="size-3.5" />View on GitHub<ArrowUpRight className="size-3.5" /></a>
+          </Button>
+        </footer>
+      </main>
     </div>
   );
 }
