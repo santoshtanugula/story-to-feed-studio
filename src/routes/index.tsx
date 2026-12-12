@@ -6,9 +6,11 @@ import { ChecksPanel } from "@/components/checks-panel";
 import { FeedPreview } from "@/components/feed-preview";
 import { OpeningPanel } from "@/components/opening-panel";
 import { RulesPanel } from "@/components/rules-panel";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { Button } from "@/components/ui/button";
 import { useDraft } from "@/hooks/use-draft";
 import { useRules } from "@/hooks/use-rules";
+import { useTheme } from "@/hooks/use-theme";
 import { openingChecks } from "@/lib/opening";
 import type { PreviewDevice } from "@/lib/post";
 import { preflight } from "@/lib/preflight";
@@ -41,6 +43,7 @@ export const Route = createFileRoute("/")({
 function PostStudio() {
   const { name, post, setName, setPost, clear } = useDraft();
   const { rules, setRules, reset } = useRules();
+  const { choice, setChoice } = useTheme();
   const checks = useMemo(() => preflight(post, rules), [post, rules]);
   const [device, setDevice] = useState<PreviewDevice>("desktop");
   const opening = useMemo(() => openingChecks(post, device), [post, device]);
@@ -57,6 +60,7 @@ function PostStudio() {
             <span className="size-1.5 rounded-full bg-success" />
             Free & open source
           </span>
+          <ThemeSwitch choice={choice} onChange={setChoice} className="ml-auto sm:ml-3" />
         </div>
       </header>
       <main className="mx-auto max-w-[1160px] px-5 pb-10 pt-10 sm:px-8 sm:pt-12">

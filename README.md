@@ -32,6 +32,7 @@ Most post tools generate text. The result sounds like everyone else's. This one 
 | **Rules as a file**    | Export your rules as a file and import them in another browser. An imported file is cleaned first, and you are asked before it replaces your rules.       |
 | **Saved draft**        | Your draft and your rules stay in this browser across refreshes. "Clear draft" removes the draft.                                                         |
 | **Copy post**          | One button copies the post exactly as written, ready to paste into LinkedIn.                                                                              |
+| **Light and dark**     | Follows your device by default. A switch in the header picks light or dark and remembers it, with no flash of the wrong theme on load.                    |
 
 Works on a phone as well as a desktop:
 
@@ -113,9 +114,11 @@ src/
     rules-file.ts       export the rules as a file; clean and read one back
     files.ts            save text as a file; read a chosen file
     clipboard.ts        copy with a clear success or failure
+    theme.ts            light or dark: the choice, where it is kept, the pre-paint script
   hooks/
     use-draft.ts        draft state, restored after first render
     use-rules.ts        rules state, restored after first render
+    use-theme.ts        theme choice, following the device until one is picked
   components/
     post-editor.tsx     name, post, counter, clear and copy
     feed-preview.tsx    the LinkedIn-style card
