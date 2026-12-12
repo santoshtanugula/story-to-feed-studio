@@ -1,5 +1,5 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
-import { ChevronDown, Plus, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { ChevronDown, Download, Plus, RotateCcw, SlidersHorizontal, Upload, X } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
+import { downloadText, readFileText } from "@/lib/files";
 import {
   addAvoidPhrase,
   addNeverMention,
@@ -27,6 +28,7 @@ import {
   type EmojiUse,
   type WritingRules,
 } from "@/lib/rules";
+import { exportRules, importRules, MAX_FILE_CHARS, RULES_FILE_NAME } from "@/lib/rules-file";
 
 type RulesPanelProps = {
   rules: WritingRules;
@@ -147,6 +149,8 @@ export function RulesPanel({ rules, onChange, onReset }: RulesPanelProps) {
               onRemove={(name) => onChange((r) => removeNeverMention(r, name))}
             />
 
+            <RulesFile rules={rules} onImport={(imported) => onChange(() => imported)} />
+
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline" size="sm" className="h-9 text-xs">
@@ -172,6 +176,119 @@ export function RulesPanel({ rules, onChange, onReset }: RulesPanelProps) {
         </CollapsibleContent>
       </section>
     </Collapsible>
+  );
+}
+
+type FileMessage = { tone: "ok" | "error"; text: string };
+
+/** Save the rules as a file, or replace them with the rules in a file. */
+function RulesFile({
+  rules,
+  onImport,
+}: {
+  rules: WritingRules;
+  onImport: (rules: WritingRules) => void;
+}) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState<FileMessage | null>(null);
+  const [pending, setPending] = useState<{ rules: WritingRules; fileName: string } | null>(null);
+
+  const save = () =>
+    setMessage(
+      downloadText(RULES_FILE_NAME, exportRules(rules))
+        ? { tone: "ok", text: `Saved as ${RULES_FILE_NAME}.` }
+        : { tone: "error", text: "This browser could not save the file." },
+    );
+
+  const read = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Cleared so that choosing the same file again is still a change.
+    event.target.value = "";
+    if (!file) return;
+    setMessage(null);
+    // A character is at most four bytes, so anything larger is never read.
+    if (file.size > MAX_FILE_CHARS * 4) {
+      setMessage({ tone: "error", text: "That file is too large to hold writing rules." });
+      return;
+    }
+    let text: string;
+    try {
+      text = await readFileText(file);
+    } catch {
+      setMessage({ tone: "error", text: "That file could not be read." });
+      return;
+    }
+    const result = importRules(text);
+    if (result.ok) setPending({ rules: result.rules, fileName: file.name });
+    else setMessage({ tone: "error", text: result.reason });
+  };
+
+  const replace = () => {
+    if (!pending) return;
+    onImport(pending.rules);
+    setMessage({ tone: "ok", text: `Rules imported from ${pending.fileName}.` });
+    setPending(null);
+  };
+
+  return (
+    <div>
+      <p id={`${id}-label`} className="text-sm font-medium">
+        Use your rules in another browser
+      </p>
+      <p className="mt-1 text-xs leading-5 text-muted-foreground">
+        Export saves your rules as a file, including the names you never mention. Import replaces
+        the rules here with the ones in a file.
+      </p>
+      <div role="group" aria-labelledby={`${id}-label`} className="mt-3 flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" className="h-9 text-xs" onClick={save}>
+          <Download className="size-3.5" aria-hidden="true" />
+          Export rules
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 text-xs"
+          onClick={() => input.current?.click()}
+        >
+          <Upload className="size-3.5" aria-hidden="true" />
+          Import rules
+        </Button>
+        <input
+          ref={input}
+          type="file"
+          accept="application/json,.json"
+          aria-label="Rules file to import"
+          className="sr-only"
+          tabIndex={-1}
+          onChange={read}
+        />
+      </div>
+      <p
+        role="status"
+        className={`mt-2 min-h-5 text-xs leading-5 ${
+          message?.tone === "error" ? "text-destructive" : "text-muted-foreground"
+        }`}
+      >
+        {message?.text}
+      </p>
+      <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Replace your writing rules?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pending &&
+                `${pending.fileName} holds: ${describeRules(pending.rules).join(" · ")}. `}
+              The rules you have now are replaced. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep my rules</AlertDialogCancel>
+            <AlertDialogAction onClick={replace}>Replace rules</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
 

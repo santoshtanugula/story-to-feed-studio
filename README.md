@@ -29,6 +29,7 @@ Most post tools generate text. The result sounds like everyone else's. This one 
 | **Checks**             | Nine checks run as you type and give one verdict: ready to post, worth a second look, or fix before posting.                                              |
 | **Opening lines**      | Three prompts on just the visible part: a person, a concrete number, and a reason to read on.                                                             |
 | **Your writing rules** | Set the length you aim for, allow or forbid hashtags and links, choose emoji use, and keep your own lists of phrases to avoid and names never to mention. |
+| **Rules as a file**    | Export your rules as a file and import them in another browser. An imported file is cleaned first, and you are asked before it replaces your rules.       |
 | **Saved draft**        | Your draft and your rules stay in this browser across refreshes. "Clear draft" removes the draft.                                                         |
 | **Copy post**          | One button copies the post exactly as written, ready to paste into LinkedIn.                                                                              |
 
@@ -109,6 +110,8 @@ src/
     opening.ts          the three opening-line prompts
     draft.ts            read and write the draft in local storage
     rules-storage.ts    read and write the rules in local storage
+    rules-file.ts       export the rules as a file; clean and read one back
+    files.ts            save text as a file; read a chosen file
     clipboard.ts        copy with a clear success or failure
   hooks/
     use-draft.ts        draft state, restored after first render
