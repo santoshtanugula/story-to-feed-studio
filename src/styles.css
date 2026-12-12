@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @source "../src";
 
+/* dark: classes follow the class on <html>, which the writer's choice sets. */
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
   --font-sans: "Public Sans", "Segoe UI", sans-serif;
   --color-background: var(--background);
@@ -53,6 +56,27 @@
   --destructive: oklch(0.52 0.18 25);
   --danger-soft: oklch(0.96 0.025 25);
   --shadow-card: 0 2px 5px oklch(0.25 0.015 250 / 0.025);
+}
+
+.dark {
+  --background: oklch(0.2 0.012 250);
+  --foreground: oklch(0.93 0.006 250);
+  --card: oklch(0.245 0.013 250);
+  --primary: oklch(0.74 0.12 247);
+  --primary-foreground: oklch(0.18 0.02 250);
+  --muted: oklch(0.29 0.012 250);
+  --muted-foreground: oklch(0.74 0.015 250);
+  --accent: oklch(0.31 0.035 247);
+  --border: oklch(0.34 0.012 250);
+  --input: oklch(0.46 0.014 250);
+  --avatar: oklch(0.36 0.05 247);
+  --success: oklch(0.78 0.12 157);
+  --success-soft: oklch(0.3 0.04 157);
+  --warning: oklch(0.82 0.11 80);
+  --warning-soft: oklch(0.32 0.045 80);
+  --destructive: oklch(0.72 0.16 25);
+  --danger-soft: oklch(0.31 0.05 25);
+  --shadow-card: 0 2px 5px oklch(0 0 0 / 0.25);
 }
 
 @layer base {
