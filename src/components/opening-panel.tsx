@@ -1,8 +1,17 @@
 import { TextSelect } from "lucide-react";
 import { CheckList } from "@/components/check-list";
+import type { PreviewDevice } from "@/lib/post";
 import type { Check } from "@/lib/preflight";
 
-export function OpeningPanel({ checks }: { checks: Check[] }) {
+const screenName: Record<PreviewDevice, string> = { desktop: "desktop", phone: "a phone" };
+
+type OpeningPanelProps = {
+  checks: Check[];
+  /** The screen whose visible part was checked. */
+  device: PreviewDevice;
+};
+
+export function OpeningPanel({ checks, device }: OpeningPanelProps) {
   const passed = checks.filter((check) => check.status === "pass").length;
   return (
     <section aria-labelledby="opening-heading" className="studio-card">
@@ -13,7 +22,7 @@ export function OpeningPanel({ checks }: { checks: Check[] }) {
         </h2>
         {checks.length > 0 && (
           <span role="status" className="ml-auto text-xs tabular-nums text-muted-foreground">
-            {passed} of {checks.length} in place
+            {passed} of {checks.length} in place on {screenName[device]}
           </span>
         )}
       </div>

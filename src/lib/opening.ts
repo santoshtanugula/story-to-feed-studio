@@ -3,7 +3,7 @@
  * tapping "see more". Plain pattern matching, no AI. These are prompts for the
  * writer, so nothing here ever fails a post; the worst result is a warning.
  */
-import { getPostPreview } from "./post";
+import { getPostPreview, type PreviewDevice } from "./post";
 import type { Check } from "./preflight";
 
 const PRONOUN =
@@ -30,8 +30,8 @@ export function hasNumber(text: string): boolean {
 export type OpeningEnding = "whole-post" | "open" | "mid-thought" | "finished";
 
 /** How the visible part ends, which decides whether there is a reason to read on. */
-export function openingEnding(text: string): OpeningEnding {
-  const preview = getPostPreview(text.trim());
+export function openingEnding(text: string, device: PreviewDevice = "desktop"): OpeningEnding {
+  const preview = getPostPreview(text.trim(), device);
   if (!preview.truncated) return "whole-post";
   const visible = preview.text.trimEnd();
   if (OPEN_ENDING.test(visible)) return "open";
@@ -62,10 +62,11 @@ const endingChecks: Record<OpeningEnding, Omit<Check, "id">> = {
   },
 };
 
-export function openingChecks(text: string): Check[] {
+/** The prompts for the part of the post that shows on that kind of screen. */
+export function openingChecks(text: string, device: PreviewDevice = "desktop"): Check[] {
   const post = text.trim();
   if (!post) return [];
-  const visible = getPostPreview(post).text;
+  const visible = getPostPreview(post, device).text;
   const person = hasPerson(visible);
   const number = hasNumber(visible);
   return [
@@ -85,6 +86,6 @@ export function openingChecks(text: string): Check[] {
         ? "A number makes the opening specific."
         : "No number found. A real figure, date or count makes the opening specific.",
     },
-    { id: "opening-pull", ...endingChecks[openingEnding(post)] },
+    { id: "opening-pull", ...endingChecks[openingEnding(post, device)] },
   ];
 }

@@ -1,8 +1,24 @@
 import { useEffect, useState } from "react";
-import { Globe2, ThumbsUp, MessageSquare, Repeat2, Send, Eye } from "lucide-react";
+import {
+  Globe2,
+  ThumbsUp,
+  MessageSquare,
+  Monitor,
+  Repeat2,
+  Send,
+  Eye,
+  Smartphone,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { splitFlagged, type FlagKind } from "@/lib/highlight";
-import { getInitial, getPostPreview, isBlank } from "@/lib/post";
+import {
+  getInitial,
+  getPostPreview,
+  isBlank,
+  PREVIEW_LIMITS,
+  type PreviewDevice,
+} from "@/lib/post";
 import type { WritingRules } from "@/lib/rules";
 
 const flagStyle: Record<FlagKind, { className: string; note: string }> = {
@@ -38,11 +54,28 @@ function FlaggedText({ text, rules }: { text: string; rules: WritingRules }) {
   );
 }
 
-type FeedPreviewProps = { name: string; post: string; rules: WritingRules };
+const devices: { value: PreviewDevice; label: string; icon: typeof Monitor }[] = [
+  { value: "desktop", label: "Desktop", icon: Monitor },
+  { value: "phone", label: "Phone", icon: Smartphone },
+];
 
-export function FeedPreview({ name, post, rules }: FeedPreviewProps) {
+const deviceNote: Record<PreviewDevice, string> = {
+  desktop: `Cut where desktop shows “see more”, at about ${PREVIEW_LIMITS.desktop} characters.`,
+  phone: `Cut where a phone shows “see more”, at about ${PREVIEW_LIMITS.phone} characters.`,
+};
+
+type FeedPreviewProps = {
+  name: string;
+  post: string;
+  rules: WritingRules;
+  /** Which screen the cut before "see more" is shown for. */
+  device: PreviewDevice;
+  onDeviceChange: (device: PreviewDevice) => void;
+};
+
+export function FeedPreview({ name, post, rules, device, onDeviceChange }: FeedPreviewProps) {
   const [expanded, setExpanded] = useState(false);
-  const preview = getPostPreview(post);
+  const preview = getPostPreview(post, device);
   const displayName = name.trim() || "Your name";
 
   // A post short enough to show in full has nothing to expand, so the next
@@ -55,14 +88,30 @@ export function FeedPreview({ name, post, rules }: FeedPreviewProps) {
     <section aria-labelledby="preview-heading" className="studio-card overflow-hidden">
       <div className="card-heading">
         <Eye className="size-[18px] text-primary" aria-hidden="true" />
-        <h2 id="preview-heading" className="text-base font-semibold">
+        <h2 id="preview-heading" className="whitespace-nowrap text-base font-semibold">
           Feed preview
         </h2>
-        <span className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-success" />
-          Live
-        </span>
+        <ToggleGroup
+          type="single"
+          size="sm"
+          variant="outline"
+          aria-label="Preview as"
+          value={device}
+          // Radix clears the value when the chosen item is pressed again; one is always chosen here.
+          onValueChange={(value) => value && onDeviceChange(value as PreviewDevice)}
+          className="ml-auto"
+        >
+          {devices.map(({ value, label, icon: Icon }) => (
+            <ToggleGroupItem key={value} value={value} className="h-8 gap-1.5 px-2.5 text-xs">
+              <Icon className="hidden size-3.5 sm:block" aria-hidden="true" />
+              {label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
+      <p className="px-5 pt-4 text-xs leading-5 text-muted-foreground sm:px-6">
+        {deviceNote[device]}
+      </p>
       <article aria-label="LinkedIn post preview" className="px-5 pt-6 sm:px-6">
         <div className="flex items-center gap-3">
           <div
