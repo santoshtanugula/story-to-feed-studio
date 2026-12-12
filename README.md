@@ -25,7 +25,7 @@ Most post tools generate text. The result sounds like everyone else's. This one 
 | Feature                | What it does                                                                                                                                              |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Editor**             | Your name and your post, with a live character count against LinkedIn's 3,000 limit. Text over the limit turns the counter red but is never cut off.      |
-| **Feed preview**       | A LinkedIn-style card that shows the first three lines or 210 characters, cut at a whole word, with "see more" to expand.                                 |
+| **Feed preview**       | A LinkedIn-style card cut where "see more" appears: three lines, or about 210 characters on desktop and 140 on a phone. Switch between the two.           |
 | **Checks**             | Nine checks run as you type and give one verdict: ready to post, worth a second look, or fix before posting.                                              |
 | **Opening lines**      | Three prompts on just the visible part: a person, a concrete number, and a reason to read on.                                                             |
 | **Your writing rules** | Set the length you aim for, allow or forbid hashtags and links, choose emoji use, and keep your own lists of phrases to avoid and names never to mention. |

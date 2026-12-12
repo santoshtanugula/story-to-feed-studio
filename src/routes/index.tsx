@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ArrowUpRight, Github, PenLine } from "lucide-react";
 import { PostEditor } from "@/components/post-editor";
 import { ChecksPanel } from "@/components/checks-panel";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useDraft } from "@/hooks/use-draft";
 import { useRules } from "@/hooks/use-rules";
 import { openingChecks } from "@/lib/opening";
+import type { PreviewDevice } from "@/lib/post";
 import { preflight } from "@/lib/preflight";
 import { SITE_URL, socialImageMeta } from "@/lib/site";
 
@@ -41,7 +42,8 @@ function PostStudio() {
   const { name, post, setName, setPost, clear } = useDraft();
   const { rules, setRules, reset } = useRules();
   const checks = useMemo(() => preflight(post, rules), [post, rules]);
-  const opening = useMemo(() => openingChecks(post), [post]);
+  const [device, setDevice] = useState<PreviewDevice>("desktop");
+  const opening = useMemo(() => openingChecks(post, device), [post, device]);
 
   return (
     <div className="min-h-screen">
@@ -77,8 +79,14 @@ function PostStudio() {
             <RulesPanel rules={rules} onChange={setRules} onReset={reset} />
           </div>
           <div className="min-w-0 space-y-5">
-            <FeedPreview name={name} post={post} rules={rules} />
-            <OpeningPanel checks={opening} />
+            <FeedPreview
+              name={name}
+              post={post}
+              rules={rules}
+              device={device}
+              onDeviceChange={setDevice}
+            />
+            <OpeningPanel checks={opening} device={device} />
           </div>
         </div>
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">

@@ -6,6 +6,7 @@ import {
   getPostPreview,
   isBlank,
   isOverLimit,
+  PREVIEW_LIMITS,
 } from "./post";
 
 describe("post helpers", () => {
@@ -62,5 +63,44 @@ describe("post helpers", () => {
     expect(getPostPreview("")).toEqual({ text: "", truncated: false });
     expect(getInitial("  ")).toBe("Y");
     expect(getInitial("  Maya Chen")).toBe("M");
+  });
+});
+
+describe("getPostPreview on a phone", () => {
+  it("shows less than desktop does", () => {
+    expect(PREVIEW_LIMITS.phone).toBeLessThan(PREVIEW_LIMITS.desktop);
+  });
+  it("allows 140 characters and cuts at 141", () => {
+    expect(getPostPreview("a".repeat(140), "phone")).toEqual({
+      text: "a".repeat(140),
+      truncated: false,
+    });
+    expect(getPostPreview("a".repeat(141), "phone")).toEqual({
+      text: "a".repeat(140),
+      truncated: true,
+    });
+  });
+  it("cuts a post that desktop shows in full", () => {
+    const text = "word ".repeat(36).trim();
+    expect(getCharacterCount(text)).toBe(179);
+    expect(getPostPreview(text, "desktop")).toEqual({ text, truncated: false });
+    const phone = getPostPreview(text, "phone");
+    expect(phone.truncated).toBe(true);
+    expect(phone.text).toBe("word ".repeat(28).trim());
+  });
+  it("cuts at a whole word", () => {
+    const text = `${"a".repeat(135)} wording that runs on`;
+    expect(getPostPreview(text, "phone").text).toBe("a".repeat(135));
+  });
+  it("still stops at three lines", () => {
+    expect(getPostPreview("One\nTwo\nThree\nFour", "phone")).toEqual({
+      text: "One\nTwo\nThree",
+      truncated: true,
+    });
+  });
+  it("does not split an emoji at the cut", () => {
+    const preview = getPostPreview("👋".repeat(150), "phone");
+    expect(getCharacterCount(preview.text)).toBe(140);
+    expect(preview.text.endsWith("👋")).toBe(true);
   });
 });

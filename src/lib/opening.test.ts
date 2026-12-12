@@ -69,3 +69,29 @@ describe("openingChecks", () => {
     expect(all.some((c) => c.status === "fail")).toBe(false);
   });
 });
+
+describe("the opening on a phone", () => {
+  // The number sits past what a phone shows but inside what desktop shows.
+  const post = `${"I kept quiet about the plan for a long while and said nothing to the team. ".repeat(2)}Then 9 of us left in one week, and the rest is a longer story than fits here.`;
+
+  it("checks only what a phone shows", () => {
+    expect(openingChecks(post, "desktop").find((c) => c.id === "opening-number")?.status).toBe(
+      "pass",
+    );
+    expect(openingChecks(post, "phone").find((c) => c.id === "opening-number")?.status).toBe(
+      "warn",
+    );
+  });
+
+  it("judges the ending at the phone cut", () => {
+    const text = `${"a".repeat(150)}. And then a second sentence that is long enough to push the post past what desktop shows as well.`;
+    expect(openingEnding(text, "phone")).toBe("mid-thought");
+    const short = `${"a".repeat(138)}?\n${"b".repeat(60)}\nThird.\nFourth.`;
+    expect(openingEnding(short, "desktop")).toBe("finished");
+    expect(openingEnding(short, "phone")).toBe("open");
+  });
+
+  it("checks as desktop unless told otherwise", () => {
+    expect(openingChecks(post)).toEqual(openingChecks(post, "desktop"));
+  });
+});
