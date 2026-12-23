@@ -1,13 +1,29 @@
+<div align="center">
+
 # LinkedIn Post Studio
 
-Write a LinkedIn post from your own story, check it against your own writing rules, and see how it will look in the feed before you post.
+**Write LinkedIn posts from your own stories, in your own voice.**<br>
+Check them against your own writing rules and see how they look in the feed, before you post.
 
-**Live demo: [story-to-feed-studio.lovable.app](https://story-to-feed-studio.lovable.app)**
+<a href="https://story-to-feed-studio.lovable.app"><img alt="Try it live" src="https://img.shields.io/badge/Try_it_live-%E2%86%92-0b5a7a?style=for-the-badge"></a>
+&nbsp;
+<a href="https://github.com/santoshtanugula/story-to-feed-studio/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/santoshtanugula/story-to-feed-studio?style=for-the-badge&logo=github&label=Stars&color=e3a008"></a>
+&nbsp;
+<a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-555?style=for-the-badge"></a>
+&nbsp;
+<a href="https://github.com/santoshtanugula/story-to-feed-studio/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/santoshtanugula/story-to-feed-studio/actions/workflows/ci.yml/badge.svg"></a>
 
-[![CI](https://github.com/santoshtanugula/story-to-feed-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/santoshtanugula/story-to-feed-studio/actions/workflows/ci.yml)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+<br><br>
 
-![The editor on the left, the feed preview and opening-line checks on the right](docs/screenshot.png)
+<img src="docs/demo.gif" alt="Demo: typing a made-up story, the feed preview cutting at see more, and the checks updating as you type" width="760">
+
+<sub>Made-up story by a made-up author. Checks update as you type; the preview cuts where LinkedIn shows "see more".</sub>
+
+**If this helps you, a ⭐ helps others find it.**
+
+</div>
+
+---
 
 No sign-in. No AI writing your post for you. What you type stays in your browser.
 
