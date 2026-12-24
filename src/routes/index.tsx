@@ -8,13 +8,16 @@ import { OpeningPanel } from "@/components/opening-panel";
 import { RulesPanel } from "@/components/rules-panel";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { Button } from "@/components/ui/button";
+import { VoicePanel } from "@/components/voice-panel";
 import { useDraft } from "@/hooks/use-draft";
+import { usePastPosts } from "@/hooks/use-past-posts";
 import { useRules } from "@/hooks/use-rules";
 import { useTheme } from "@/hooks/use-theme";
 import { openingChecks } from "@/lib/opening";
 import type { PreviewDevice } from "@/lib/post";
 import { preflight } from "@/lib/preflight";
 import { SITE_URL, socialImageMeta } from "@/lib/site";
+import { compareVoice, learnVoice } from "@/lib/voice";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -45,6 +48,9 @@ function PostStudio() {
   const { rules, setRules, reset } = useRules();
   const { choice, setChoice } = useTheme();
   const checks = useMemo(() => preflight(post, rules), [post, rules]);
+  const past = usePastPosts();
+  const profile = useMemo(() => learnVoice(past.posts), [past.posts]);
+  const voice = useMemo(() => compareVoice(post, profile), [post, profile]);
   const [device, setDevice] = useState<PreviewDevice>("desktop");
   const opening = useMemo(() => openingChecks(post, device), [post, device]);
 
@@ -80,6 +86,17 @@ function PostStudio() {
               onClear={clear}
             />
             <ChecksPanel checks={checks} />
+            <VoicePanel
+              posts={past.posts}
+              saved={past.saved}
+              profile={profile}
+              checks={voice}
+              rules={rules}
+              onRulesChange={setRules}
+              onAdd={past.add}
+              onRemove={past.remove}
+              onClear={past.clear}
+            />
             <RulesPanel rules={rules} onChange={setRules} onReset={reset} />
           </div>
           <div className="min-w-0 space-y-5">
