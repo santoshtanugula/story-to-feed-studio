@@ -235,7 +235,8 @@ function phrasesUsedAgain(posts: string[]): VoiceProfile["phrases"] {
   const seen = new Map<string, number>();
   for (const post of posts) {
     const mine = new Set<string>();
-    for (const sentence of sentences(post)) {
+    // Only words with nothing but a space between them, so the avoid list finds the phrase as listed.
+    for (const sentence of post.split(/[^\p{L}\p{M}\p{N}'’ -]+|\s-+\s| {2,}/u)) {
       const list = words(sentence.toLowerCase().replaceAll("’", "'"));
       for (const size of PHRASE_WORDS) {
         for (let i = 0; i + size <= list.length; i++) {

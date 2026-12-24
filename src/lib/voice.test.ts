@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_RULES } from "./rules";
+import { addAvoidPhrase, DEFAULT_RULES, phrasePattern } from "./rules";
 import {
   applySuggested,
   compareVoice,
@@ -49,6 +49,20 @@ describe("learnVoice", () => {
 
   it("finds phrases that come back, once each and not in pieces", () => {
     expect(profile?.phrases).toEqual([{ text: "here is what I learned", posts: 3 }]);
+  });
+
+  it("lists phrases the avoid list then finds in the same posts", () => {
+    const posts = ["Oven", "Till", "Door"].map(
+      (what) =>
+        `${what} first. Here’s what worked, for now, on the day: we baked early - very early.`,
+    );
+    const found = learnVoice(posts)?.phrases ?? [];
+    expect(found.map((p) => p.text)).toContain("here's what worked");
+    for (const { text } of found) {
+      const rule = addAvoidPhrase({ ...DEFAULT_RULES, avoid: [] }, text).avoid[0];
+      if (!rule) throw new Error(text);
+      for (const post of posts) expect(phrasePattern(rule).test(post), text).toBe(true);
+    }
   });
 
   it("does not call plain grammar a phrase", () => {
