@@ -33,22 +33,24 @@ Most post tools generate text. The result sounds like everyone else's. This one 
 
 - Did a phrase you never use slip in?
 - Did you name someone you must not name?
+- Does this draft still sound like the posts you wrote before?
 - Does the part people see before "see more" give them a reason to tap?
 - Is every "I" and "my" line something that really happened?
 
 ## Features
 
-| Feature                | What it does                                                                                                                                              |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Editor**             | Your name and your post, with a live character count against LinkedIn's 3,000 limit. Text over the limit turns the counter red but is never cut off.      |
-| **Feed preview**       | A LinkedIn-style card cut where "see more" appears: three lines, or about 210 characters on desktop and 140 on a phone. Switch between the two.           |
-| **Checks**             | Nine checks run as you type and give one verdict: ready to post, worth a second look, or fix before posting.                                              |
-| **Opening lines**      | Three prompts on just the visible part: a person, a concrete number, and a reason to read on.                                                             |
-| **Your writing rules** | Set the length you aim for, allow or forbid hashtags and links, choose emoji use, and keep your own lists of phrases to avoid and names never to mention. |
-| **Rules as a file**    | Export your rules as a file and import them in another browser. An imported file is cleaned first, and you are asked before it replaces your rules.       |
-| **Saved draft**        | Your draft and your rules stay in this browser across refreshes. "Clear draft" removes the draft.                                                         |
-| **Copy post**          | One button copies the post exactly as written, ready to paste into LinkedIn.                                                                              |
-| **Light and dark**     | Follows your device by default. A switch in the header picks light or dark and remembers it, with no flash of the wrong theme on load.                    |
+| Feature                | What it does                                                                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Editor**             | Your name and your post, with a live character count against LinkedIn's 3,000 limit. Text over the limit turns the counter red but is never cut off.        |
+| **Feed preview**       | A LinkedIn-style card cut where "see more" appears: three lines, or about 210 characters on desktop and 140 on a phone. Switch between the two.             |
+| **Checks**             | Nine checks run as you type and give one verdict: ready to post, worth a second look, or fix before posting.                                                |
+| **Opening lines**      | Three prompts on just the visible part: a person, a concrete number, and a reason to read on.                                                               |
+| **Your writing rules** | Set the length you aim for, allow or forbid hashtags and links, choose emoji use, and keep your own lists of phrases to avoid and names never to mention.   |
+| **Your voice**         | Add three or more of your past posts. Each new draft is then compared with how you usually write, and your posts' own habits can become your writing rules. |
+| **Rules as a file**    | Export your rules as a file and import them in another browser. An imported file is cleaned first, and you are asked before it replaces your rules.         |
+| **Saved draft**        | Your draft and your rules stay in this browser across refreshes. "Clear draft" removes the draft.                                                           |
+| **Copy post**          | One button copies the post exactly as written, ready to paste into LinkedIn.                                                                                |
+| **Light and dark**     | Follows your device by default. A switch in the header picks light or dark and remembers it, with no flash of the wrong theme on load.                      |
 
 Works on a phone as well as a desktop:
 
@@ -87,6 +89,16 @@ Opening-line prompts only ever warn:
 | A person in the opening | has "I", "we", "you" or a person such as a manager or a friend                   |
 | A concrete number       | has a digit or a number word                                                     |
 | A reason to read on     | ends on a question, an open line, or mid-thought rather than a finished sentence |
+
+## Your voice
+
+![A press-release draft beside a baker's own habits: six differences, each with the number behind it](docs/your-voice.png)
+
+Paste past posts, or choose the `Shares.csv` from the copy of your data LinkedIn gives you. They stay in your browser.
+
+Seven habits are measured in each past post: sentence length, paragraph length, the first line, how often you say "I" or "we", whether you write "don't" or "do not", long dashes and exclamation marks. A draft gets a remark only where it falls outside your own range, and the remark shows both numbers. With few posts your range is taken wider, because a few posts show less of it. It never changes the verdict: sounding different can be what you want.
+
+It counts; it does not judge. Two people with the same habits look the same to it.
 
 Characters are counted as Unicode code points, so an emoji is one character, the way a reader sees it.
 

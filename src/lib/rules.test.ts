@@ -32,6 +32,18 @@ describe("normalizeRules", () => {
 });
 
 describe("phrasePattern", () => {
+  it("matches a straight or a curly apostrophe, whichever was typed", () => {
+    expect(phrasePattern({ text: "who's counting" }).test("Who’s counting?")).toBe(true);
+    expect(phrasePattern({ text: "who’s counting" }).test("Who's counting?")).toBe(true);
+    const starters = DEFAULT_RULES.avoid.map(phrasePattern);
+    for (const line of ["Here’s the thing", "I’m thrilled to share", "In today’s world"]) {
+      expect(
+        starters.some((p) => p.test(line)),
+        line,
+      ).toBe(true);
+    }
+  });
+
   it("matches whole words in any case", () => {
     expect(phrasePattern({ text: "leverage" }).test("We LEVERAGE it")).toBe(true);
     expect(phrasePattern({ text: "leverage" }).test("leveraged")).toBe(false);

@@ -37,15 +37,18 @@ export const STARTER_AVOID: AvoidPhrase[] = [
   { text: "testament" },
   { text: "game-changer", pattern: /\bgame[- ]changer\b/i },
   { text: "thought leader" },
-  { text: "in today's world", pattern: /\bin today'?s (fast-paced )?(world|landscape)\b/i },
-  { text: "it's not just X, it's Y", pattern: /\bit'?s not just\b[^.!?\n]{1,80},\s*it'?s\b/i },
+  { text: "in today's world", pattern: /\bin today['’]?s (fast-paced )?(world|landscape)\b/i },
+  {
+    text: "it's not just X, it's Y",
+    pattern: /\bit['’]?s not just\b[^.!?\n]{1,80},\s*it['’]?s\b/i,
+  },
   {
     text: "I'm excited / thrilled / humbled to",
-    pattern: /\bi'?m (so |truly |incredibly )?(excited|thrilled|humbled) to\b/i,
+    pattern: /\bi['’]?m (so |truly |incredibly )?(excited|thrilled|humbled) to\b/i,
   },
   { text: "at the end of the day" },
   { text: "let that sink in" },
-  { text: "here's the thing", pattern: /\bhere'?s the thing\b/i },
+  { text: "here's the thing", pattern: /\bhere['’]?s the thing\b/i },
   { text: "food for thought" },
 ];
 
@@ -85,12 +88,17 @@ export function normalizeRules(input: Partial<WritingRules> | undefined): Writin
 }
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Phones type a curly apostrophe and keyboards a straight one; a phrase matches either. */
+const anyApostrophe = (s: string) => s.replace(/['’]/g, "['’]");
 
 /** The regular expression a phrase is matched with. */
 export function phrasePattern(phrase: AvoidPhrase): RegExp {
   return (
     phrase.pattern ??
-    new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(phrase.text.trim())}(?![\\p{L}\\p{N}])`, "iu")
+    new RegExp(
+      `(?<![\\p{L}\\p{N}])${anyApostrophe(escapeRegExp(phrase.text.trim()))}(?![\\p{L}\\p{N}])`,
+      "iu",
+    )
   );
 }
 
